@@ -19,7 +19,7 @@ import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 
 public sealed interface SearchSpace permits SearchSpace.Free, SearchSpace.Lock {
 
-    record Free(int[] relations, int level) implements SearchSpace {}
+    record Free(int[] relations) implements SearchSpace {}
 
     record Lock(ObjectOpenHashSet<AttributeBitSet> attributes) implements SearchSpace {}
 }

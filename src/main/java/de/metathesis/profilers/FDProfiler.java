@@ -9,6 +9,7 @@ import de.metathesis.profilers.sampling.Sampler;
 import de.metathesis.profilers.structures.NegativeCover;
 import de.metathesis.profilers.validators.FDValidator;
 import de.metathesis.structures.AttributeBitSet;
+import de.metathesis.structures.Relation;
 import de.metathesis.utils.Utility;
 import it.unimi.dsi.fastutil.ints.IntIntImmutablePair;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
@@ -28,7 +29,7 @@ public class FDProfiler extends AbstractProfiler<FDRequest, FDResult> {
     @Override
     public FDResult profile(FDRequest input) throws InputIterationException {
         if(input.lhs() instanceof SearchSpace.Free lhs && input.rhs() instanceof SearchSpace.Free rhs) {
-            return profileFreeFree(lhs.relations(), rhs.relations(), lhs.level());
+            return profileFreeFree(lhs.relations(), rhs.relations());
         }
 
         if(input.lhs() instanceof SearchSpace.Free lhs && input.rhs() instanceof SearchSpace.Lock rhs){
@@ -47,48 +48,51 @@ public class FDProfiler extends AbstractProfiler<FDRequest, FDResult> {
     }
 
     //Checked
-    private FDResult profileFreeFree(int[] lhsRelationIndexes, int[] rhsRelationIndexes, int level) {
+    private FDResult profileFreeFree(int[] lhsRelationIndexes, int[] rhsRelationIndexes) {
         FDResult result = new FDResult();
         int[] commonRelationIndexes = Utility.intersect(lhsRelationIndexes, rhsRelationIndexes);
 
         for (int relationIndex : commonRelationIndexes) {
-            try {
-                Sampler sampler = this.profilingContext.getSampler(relationIndex);
-                FDValidator validator = this.profilingContext.getFDValidator(relationIndex);
+            Relation relation = this.profilingContext.getRelation(relationIndex);
+            for(int level = 0; level < relation.getNumOfAttributes(); level++) {
+                try {
+                    Sampler sampler = this.profilingContext.getSampler(relationIndex);
+                    FDValidator validator = this.profilingContext.getFDValidator(relationIndex);
 
-                List<ObjectObjectImmutablePair<BitSet, BitSet>> results = new ArrayList<>();
-                Set<IntIntImmutablePair> suggestions = new HashSet<>();
-                do {
-                    NegativeCover newNonFds = validator.isInitialValidation() && !sampler.isInitialSampling() ? sampler.getNegCover() : sampler.run(suggestions);
-                    suggestions = validator.validateFreeFree(this.executor, newNonFds, level, results);
-                } while (suggestions != null);
+                    List<ObjectObjectImmutablePair<BitSet, BitSet>> results = new ArrayList<>();
+                    Set<IntIntImmutablePair> suggestions = new HashSet<>();
+                    do {
+                        NegativeCover newNonFds = validator.isInitialValidation() && !sampler.isInitialSampling() ? sampler.getNegCover() : sampler.run(suggestions);
+                        suggestions = validator.validateFreeFree(this.executor, newNonFds, level, results);
+                    } while (suggestions != null);
 
-                for(ObjectObjectImmutablePair<BitSet, BitSet> pair : results){
-                    //TODO: This needs to discuss
-                    if(level == 0 && pair.left().isEmpty()){
+                    for (ObjectObjectImmutablePair<BitSet, BitSet> pair : results) {
+                        //TODO: This needs to discuss
+                        if (level == 0 && pair.left().isEmpty()) {
 
-                        for (int rhsAttr = pair.right().nextSetBit(0); rhsAttr >= 0; rhsAttr = pair.right().nextSetBit(rhsAttr + 1)) {
-                            AttributeBitSet rhsAbs = new AttributeBitSet(relationIndex, rhsAttr);
-                            BitSet total = new BitSet(validator.getNumAttributes());
-                            total.set(0, validator.getNumAttributes());
-                            total.clear(rhsAttr);
+                            for (int rhsAttr = pair.right().nextSetBit(0); rhsAttr >= 0; rhsAttr = pair.right().nextSetBit(rhsAttr + 1)) {
+                                AttributeBitSet rhsAbs = new AttributeBitSet(relationIndex, rhsAttr);
+                                BitSet total = new BitSet(validator.getNumAttributes());
+                                total.set(0, validator.getNumAttributes());
+                                total.clear(rhsAttr);
 
-                            for (int lhsAttr = total.nextSetBit(0); lhsAttr >= 0; lhsAttr = total.nextSetBit(lhsAttr + 1)) {
-                                AttributeBitSet lhsAbs = new AttributeBitSet(relationIndex, lhsAttr);
+                                for (int lhsAttr = total.nextSetBit(0); lhsAttr >= 0; lhsAttr = total.nextSetBit(lhsAttr + 1)) {
+                                    AttributeBitSet lhsAbs = new AttributeBitSet(relationIndex, lhsAttr);
+                                    result.add(lhsAbs, rhsAbs);
+                                }
+                            }
+                        } else {
+                            AttributeBitSet lhsAbs = new AttributeBitSet(relationIndex, pair.left());
+
+                            for (int attr = pair.right().nextSetBit(0); attr >= 0; attr = pair.right().nextSetBit(attr + 1)) {
+                                AttributeBitSet rhsAbs = new AttributeBitSet(relationIndex, attr);
                                 result.add(lhsAbs, rhsAbs);
                             }
                         }
-                    }else{
-                        AttributeBitSet lhsAbs = new AttributeBitSet(relationIndex, pair.left());
-
-                        for (int attr = pair.right().nextSetBit(0); attr >= 0; attr = pair.right().nextSetBit(attr + 1)) {
-                            AttributeBitSet rhsAbs = new AttributeBitSet(relationIndex, attr);
-                            result.add(lhsAbs, rhsAbs);
-                        }
                     }
+                } catch (ExecutionException | InterruptedException e) {
+                    throw new RuntimeException("Issue Occurred when profiling Relation: " + relationIndex + "at level: " + level, e);
                 }
-            }catch (ExecutionException | InterruptedException e){
-                throw  new RuntimeException("Issue Occurred when profiling Relation: "+ relationIndex + "at level: " + level, e);
             }
         }
 

@@ -60,7 +60,7 @@ public final class Instructor {
             Map<String, ExecutionNode> lastNodeByVariable = new HashMap<>();
 
             for (Edge edge : orderedEdges) {
-                ExecutionNode node = new ExecutionNode(edge, level, profilerFactory);
+                ExecutionNode node = new ExecutionNode(edge, profilerFactory);
 
                 //Filter Relations based on the column size and level
                 final int[] lhsRelationIndexes = Utility.filterByLevel(relationIndexMap.get(edge.leftName), relationSizesMap.get(edge.leftName), level);
@@ -134,58 +134,52 @@ public final class Instructor {
         //Make an order list of dependencies based on set membership priority order
         List<Edge> orderedEdges = getEdgeOrder(setMembershipMap);
 
-        int globalMaxLevel = Utility.max(relationSizesMap.values());
-
         Map<String, ExecutionNode> executionGraph = new LinkedHashMap<>(); //All Graph Nodes
 
-        for (int level = 0; level <= globalMaxLevel; level++) {
-            // Maps last Execution Node (Edge) used by the variable
-            Map<String, ExecutionNode> firstNodeByVariable = new HashMap<>();
 
-            for (Edge edge : orderedEdges) {
-                ExecutionNode node = new ExecutionNode(edge, level, profilerFactory);
+        // Maps last Execution Node (Edge) used by the variable
+        Map<String, ExecutionNode> firstNodeByVariable = new HashMap<>();
 
-                //Filter Relations based on the column size and level
-                final int[] lhsRelationIndexes = Utility.filterByLevel(relationIndexMap.get(edge.leftName), relationSizesMap.get(edge.leftName), level);
-                final int[] rhsRelationIndexes = Utility.filterByLevel(relationIndexMap.get(edge.rightName), relationSizesMap.get(edge.rightName), level);
+        for (Edge edge : orderedEdges) {
+            ExecutionNode node = new ExecutionNode(edge, profilerFactory);
 
-                node.getRelationMap().put(edge.leftName, lhsRelationIndexes);
-                node.getRelationMap().put(edge.rightName, rhsRelationIndexes);
+            node.getRelationMap().put(edge.leftName, relationIndexMap.get(edge.leftName));
+            node.getRelationMap().put(edge.rightName, relationIndexMap.get(edge.rightName));
 
-                final boolean isLhsLocked = firstNodeByVariable.containsKey(edge.leftName);
-                final boolean isRhsLocked = firstNodeByVariable.containsKey(edge.rightName);
+            final boolean isLhsLocked = firstNodeByVariable.containsKey(edge.leftName);
+            final boolean isRhsLocked = firstNodeByVariable.containsKey(edge.rightName);
 
-                final ExecutionNode lhsPreviousNode = firstNodeByVariable.get(edge.leftName);
-                final ExecutionNode rhsPreviousNode = firstNodeByVariable.get(edge.rightName);
+            final ExecutionNode lhsPreviousNode = firstNodeByVariable.get(edge.leftName);
+            final ExecutionNode rhsPreviousNode = firstNodeByVariable.get(edge.rightName);
 
-                // Dependency: previous level of same edge
-                if (!isRhsLocked && !isLhsLocked && executionGraph.containsKey(node.getPreviousNodeId())) {
-                    node.getParents().put("#", executionGraph.get(node.getPreviousNodeId()));
-                }
+            // Dependency: previous level of same edge
+            if (!isRhsLocked && !isLhsLocked && executionGraph.containsKey(node.getPreviousNodeId())) {
+                node.getParents().put("#", executionGraph.get(node.getPreviousNodeId()));
+            }
 
-                // Dependency: last use of variables
-                if (edge.leftName != null && isLhsLocked) {
-                    node.getParents().put(edge.leftName, lhsPreviousNode);
-                    lhsPreviousNode.getChildren().add(node);
-                }
+            // Dependency: last use of variables
+            if (edge.leftName != null && isLhsLocked) {
+                node.getParents().put(edge.leftName, lhsPreviousNode);
+                lhsPreviousNode.getChildren().add(node);
+            }
 
-                if (edge.rightName != null && isRhsLocked) {
-                    node.getParents().put(edge.rightName, rhsPreviousNode);
-                    rhsPreviousNode.getChildren().add(node);
-                }
+            if (edge.rightName != null && isRhsLocked) {
+                node.getParents().put(edge.rightName, rhsPreviousNode);
+                rhsPreviousNode.getChildren().add(node);
+            }
 
-                // Register node
-                executionGraph.put(node.getNodeId(), node);
+            // Register node
+            executionGraph.put(node.getNodeId(), node);
 
-                if (edge.leftName != null & !firstNodeByVariable.containsKey(edge.leftName)) {
-                    firstNodeByVariable.put(edge.leftName, node);
-                }
+            if (edge.leftName != null & !firstNodeByVariable.containsKey(edge.leftName)) {
+                firstNodeByVariable.put(edge.leftName, node);
+            }
 
-                if (edge.rightName != null & !firstNodeByVariable.containsKey(edge.rightName)) {
-                    firstNodeByVariable.put(edge.rightName, node);
-                }
+            if (edge.rightName != null & !firstNodeByVariable.containsKey(edge.rightName)) {
+                firstNodeByVariable.put(edge.rightName, node);
             }
         }
+
 
         //printGraph(executionGraph);
 

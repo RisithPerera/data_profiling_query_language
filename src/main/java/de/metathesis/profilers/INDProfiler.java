@@ -25,7 +25,7 @@ public class INDProfiler extends AbstractProfiler<INDRequest, INDResult> {
     public INDResult profile(INDRequest input) throws InputIterationException {
 
         if (input.lhs() instanceof SearchSpace.Free lhs && input.rhs() instanceof SearchSpace.Free rhs) {
-            return profileFreeFree(lhs.relations(), rhs.relations(), lhs.level());
+            return profileFreeFree(lhs.relations(), rhs.relations());
         }
 
         if (input.lhs() instanceof SearchSpace.Free lhs && input.rhs() instanceof SearchSpace.Lock rhs) {
@@ -43,62 +43,64 @@ public class INDProfiler extends AbstractProfiler<INDRequest, INDResult> {
         throw new IllegalArgumentException("Unsupported INDRequest");
     }
 
-    private INDResult profileFreeFree(int[] lhsRelations, int[] rhsRelations, int level) {
-        log.debug("IND Profiling(Free: {}, Free: {}) At Level: {}", lhsRelations, rhsRelations, level);
+    private INDResult profileFreeFree(int[] lhsRelations, int[] rhsRelations) {
+        log.debug("IND Profiling(Free: {}, Free: {})", lhsRelations, rhsRelations);
 
         INDResult result = new INDResult();
-        if(level == 0) return result;
 
         for (int lhsRel : lhsRelations) {
             Relation lhsRelation = profilingContext.getRelation(lhsRel);
+            Relation relation = this.profilingContext.getRelation(lhsRel);
+            for(int level = 1; level < relation.getNumOfAttributes(); level++) {
+                for (int rhsRel : rhsRelations) {
+                    // same relation size limit
+                    if (lhsRel == rhsRel && level > lhsRelation.getNumOfAttributes() / 2) continue;
 
-            for (int rhsRel : rhsRelations) {
-                // same relation size limit
-                if (lhsRel == rhsRel && level > lhsRelation.getNumOfAttributes() / 2) continue;
+                    Relation rhsRelation = profilingContext.getRelation(rhsRel);
 
-                Relation rhsRelation = profilingContext.getRelation(rhsRel);
+                    // compute unary INDs for this pair if not already done
+                    this.profilingContext.getIndUnaryCover().ensureUnaryComputed(lhsRelation, rhsRelation);
 
-                // compute unary INDs for this pair if not already done
-                this.profilingContext.getIndUnaryCover().ensureUnaryComputed(lhsRelation, rhsRelation);
+                    Map<Integer, BitSet> unaryINDs = this.profilingContext.getIndUnaryCover().getUnaryINDs(lhsRel, rhsRel);
 
-                Map<Integer, BitSet> unaryINDs = this.profilingContext.getIndUnaryCover().getUnaryINDs(lhsRel, rhsRel);
-
-                if(level == 1){
-                    for(int lhsAttr : unaryINDs.keySet()) {
-                        BitSet rhsCols = unaryINDs.get(lhsAttr);
-                        for (int rhsAttr = rhsCols.nextSetBit(0); rhsAttr >= 0; rhsAttr = rhsCols.nextSetBit(rhsAttr + 1)) {
-                            result.add(new AttributeBitSet(lhsRel, lhsAttr), new AttributeBitSet(rhsRel, rhsAttr));
+                    if (level == 1) {
+                        for (int lhsAttr : unaryINDs.keySet()) {
+                            BitSet rhsCols = unaryINDs.get(lhsAttr);
+                            for (int rhsAttr = rhsCols.nextSetBit(0); rhsAttr >= 0; rhsAttr = rhsCols.nextSetBit(rhsAttr + 1)) {
+                                result.add(new AttributeBitSet(lhsRel, lhsAttr), new AttributeBitSet(rhsRel, rhsAttr));
+                            }
                         }
-                    }
-                    continue;
-                }
-
-                int[] lhsPool = unaryINDs.keySet().stream().mapToInt(Integer::intValue).toArray();
-                if (lhsPool.length < level) continue;
-
-                int[][] lhsCombinations = Utility.combinations(lhsPool, level);
-
-                outer: for(int[] lhsCols : lhsCombinations){
-                    // for each lhs position, get valid rhs cols from unary INDs
-                    BitSet[] validRhsPerPosition = new BitSet[lhsCols.length];
-                    for (int pos = 0; pos < lhsCols.length; pos++) {
-                        BitSet rhsCandidates = (BitSet) unaryINDs.get(lhsCols[pos]).clone();
-
-                        // same relation — remove lhs cols which included in given rhs
-                        if (lhsRel == rhsRel) {
-                            for (int lhsAttr : lhsCols) rhsCandidates.clear(lhsAttr);
-                        }
-
-                        if (rhsCandidates.isEmpty()) continue outer;
-                        validRhsPerPosition[pos] = rhsCandidates;
+                        continue;
                     }
 
-                    String[] lhsTuples = buildTuples(lhsRelation.getAttributeValues(), lhsCols);
+                    int[] lhsPool = unaryINDs.keySet().stream().mapToInt(Integer::intValue).toArray();
+                    if (lhsPool.length < level) continue;
 
-                    for (int[] rhsCols : Utility.cartesianProduct(validRhsPerPosition)) {
-                        String[] rhsTuples = buildTuples(rhsRelation.getAttributeValues(), rhsCols);
-                        if (isIncluded(lhsTuples, rhsTuples)) {
-                            result.add(new AttributeBitSet(lhsRel, lhsCols), new AttributeBitSet(rhsRel, rhsCols));
+                    int[][] lhsCombinations = Utility.combinations(lhsPool, level);
+
+                    outer:
+                    for (int[] lhsCols : lhsCombinations) {
+                        // for each lhs position, get valid rhs cols from unary INDs
+                        BitSet[] validRhsPerPosition = new BitSet[lhsCols.length];
+                        for (int pos = 0; pos < lhsCols.length; pos++) {
+                            BitSet rhsCandidates = (BitSet) unaryINDs.get(lhsCols[pos]).clone();
+
+                            // same relation — remove lhs cols which included in given rhs
+                            if (lhsRel == rhsRel) {
+                                for (int lhsAttr : lhsCols) rhsCandidates.clear(lhsAttr);
+                            }
+
+                            if (rhsCandidates.isEmpty()) continue outer;
+                            validRhsPerPosition[pos] = rhsCandidates;
+                        }
+
+                        String[] lhsTuples = buildTuples(lhsRelation.getAttributeValues(), lhsCols);
+
+                        for (int[] rhsCols : Utility.cartesianProduct(validRhsPerPosition)) {
+                            String[] rhsTuples = buildTuples(rhsRelation.getAttributeValues(), rhsCols);
+                            if (isIncluded(lhsTuples, rhsTuples)) {
+                                result.add(new AttributeBitSet(lhsRel, lhsCols), new AttributeBitSet(rhsRel, rhsCols));
+                            }
                         }
                     }
                 }

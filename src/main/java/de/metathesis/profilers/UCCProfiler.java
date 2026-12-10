@@ -8,6 +8,7 @@ import de.metathesis.profilers.sampling.Sampler;
 import de.metathesis.profilers.structures.NegativeCover;
 import de.metathesis.profilers.validators.UCCValidator;
 import de.metathesis.structures.AttributeBitSet;
+import de.metathesis.structures.Relation;
 import it.unimi.dsi.fastutil.ints.IntIntImmutablePair;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 
@@ -25,7 +26,7 @@ public class UCCProfiler extends AbstractProfiler<UCCRequest, UCCResult> {
     public UCCResult profile(UCCRequest input) throws InputIterationException {
 
         if (input.lhs() instanceof SearchSpace.Free free) {
-            return profileFree(free.relations(), free.level());
+            return profileFree(free.relations());
         }
 
         if (input.lhs() instanceof SearchSpace.Lock lhs) {
@@ -35,28 +36,31 @@ public class UCCProfiler extends AbstractProfiler<UCCRequest, UCCResult> {
         throw new IllegalArgumentException("Unsupported UCCRequest");
     }
 
-    private UCCResult profileFree(int[] lhsRelationIndexes, int level) {
+    private UCCResult profileFree(int[] lhsRelationIndexes) {
         UCCResult result = new UCCResult();
 
         for (int relationIndex : lhsRelationIndexes) {
-            try {
-                Sampler sampler = this.profilingContext.getSampler(relationIndex);
-                UCCValidator validator = this.profilingContext.getUCCValidator(relationIndex);
+            Relation relation = this.profilingContext.getRelation(relationIndex);
+            for(int level = 0; level < relation.getNumOfAttributes(); level++) {
+                try {
+                    Sampler sampler = this.profilingContext.getSampler(relationIndex);
+                    UCCValidator validator = this.profilingContext.getUCCValidator(relationIndex);
 
-                Set<BitSet> validatedUCCSet = new ObjectOpenHashSet <>();
-                Set<IntIntImmutablePair> suggestions = new ObjectOpenHashSet <>();
-                do {
-                    NegativeCover newNonFds = validator.isInitialValidation() && !sampler.isInitialSampling() ? sampler.getNegCover() : sampler.run(suggestions);
-                    suggestions = validator.validateFree(this.executor, newNonFds, level, validatedUCCSet);
-                } while (suggestions != null);
+                    Set<BitSet> validatedUCCSet = new ObjectOpenHashSet<>();
+                    Set<IntIntImmutablePair> suggestions = new ObjectOpenHashSet<>();
+                    do {
+                        NegativeCover newNonFds = validator.isInitialValidation() && !sampler.isInitialSampling() ? sampler.getNegCover() : sampler.run(suggestions);
+                        suggestions = validator.validateFree(this.executor, newNonFds, level, validatedUCCSet);
+                    } while (suggestions != null);
 
 
-                for (BitSet ucc : validatedUCCSet) {
-                    AttributeBitSet lhsAbs = new AttributeBitSet(relationIndex, ucc);
-                    result.add(lhsAbs);
+                    for (BitSet ucc : validatedUCCSet) {
+                        AttributeBitSet lhsAbs = new AttributeBitSet(relationIndex, ucc);
+                        result.add(lhsAbs);
+                    }
+                } catch (ExecutionException | InterruptedException e) {
+                    throw new RuntimeException("Issue Occurred when profiling Relation: " + relationIndex + "at level: " + level, e);
                 }
-            }catch (ExecutionException | InterruptedException e){
-                throw  new RuntimeException("Issue Occurred when profiling Relation: "+ relationIndex + "at level: " + level, e);
             }
         }
 

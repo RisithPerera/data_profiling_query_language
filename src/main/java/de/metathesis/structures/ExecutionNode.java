@@ -18,7 +18,6 @@ public final class ExecutionNode {
     private static final Logger log = LogManager.getLogger(ExecutionNode.class);
 
     private final Edge edge;
-    private final int level;
     private final ProfilerFactory factory;
 
     private final Map<String, int[]> relationMap = new HashMap<>();
@@ -28,9 +27,8 @@ public final class ExecutionNode {
     private CompletableFuture<? extends Result<?>> future;
     private Result<?> results;
 
-    public ExecutionNode(Edge edge, int level, ProfilerFactory factory) {
+    public ExecutionNode(Edge edge, ProfilerFactory factory) {
         this.edge = edge;
-        this.level = level;
         this.factory = factory;
     }
 
@@ -80,7 +78,7 @@ public final class ExecutionNode {
             ObjectOpenHashSet<AttributeBitSet> lhsLockedSpace = isLockedWithLhs ? nodeResults.asLhsSet() : nodeResults.asRhsSet();
             return new SearchSpace.Lock(lhsLockedSpace);
         }else{
-            return new SearchSpace.Free(this.relationMap.get(variable), this.level);
+            return new SearchSpace.Free(this.relationMap.get(variable));
         }
     }
 
@@ -120,11 +118,11 @@ public final class ExecutionNode {
     }
 
     public String getNodeId() {
-        return this.edge + "_" + this.level;
+        return this.edge.toString();
     }
 
     public String getPreviousNodeId() {
-        return this.edge + "_" + (this.level - 1);
+        return this.edge.toString();
     }
 
     @Override

@@ -78,6 +78,39 @@ public class FDTreeNode {
         }
     }
 
+    public Map<BitSet, BitSet> specializePositiveCoverNew(BitSet lhs, BitSet invalidRhs) {
+        Map<BitSet, BitSet> newCandidates = new HashMap<>();
+
+        access.writeLock().lock();
+        log.debug("SpecializePositiveCover GET writeLock");
+        try {
+            for (int rhsAttr = invalidRhs.nextSetBit(0); rhsAttr >= 0; rhsAttr = invalidRhs.nextSetBit(rhsAttr + 1)) {
+                List<BitSet> generalLhsList = this.getFdAndGeneralizations(lhs, rhsAttr);
+                for (BitSet generalLhs : generalLhsList) {
+                    this.removeFunctionalDependency(generalLhs, rhsAttr);
+
+                    for (int attr = this.numAttributes - 1; attr >= 0; attr--) {
+                        if (!lhs.get(attr) && (attr != rhsAttr)) {
+                            generalLhs.set(attr);
+                            if (!this.containsFdOrGeneralization(generalLhs, rhsAttr)) {
+                                this.addFunctionalDependency(generalLhs, rhsAttr);
+
+                                // Clone the key, because generalLhs is reused in this loop.
+                                BitSet key = (BitSet) generalLhs.clone();
+                                newCandidates.computeIfAbsent(key, k -> new BitSet()).set(rhsAttr);
+                            }
+                            generalLhs.clear(attr);
+                        }
+                    }
+                }
+            }
+        } finally {
+            access.writeLock().unlock();
+            log.debug("SpecializePositiveCover RELEASE writeLock");
+        }
+        return newCandidates;
+    }
+
     public void markAsValidate(BitSet lhs, BitSet rhs) {
         access.writeLock().lock();
         log.debug("MarkAsValidate GET writeLock");

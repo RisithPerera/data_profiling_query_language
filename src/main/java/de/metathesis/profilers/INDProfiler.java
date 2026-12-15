@@ -50,8 +50,7 @@ public class INDProfiler extends AbstractProfiler<INDRequest, INDResult> {
 
         for (int lhsRel : lhsRelations) {
             Relation lhsRelation = profilingContext.getRelation(lhsRel);
-            Relation relation = this.profilingContext.getRelation(lhsRel);
-            for(int level = 1; level < relation.getNumOfAttributes(); level++) {
+            for(int level = 1; level < lhsRelation.getNumOfAttributes(); level++) {
                 for (int rhsRel : rhsRelations) {
                     // same relation size limit
                     if (lhsRel == rhsRel && level > lhsRelation.getNumOfAttributes() / 2) continue;

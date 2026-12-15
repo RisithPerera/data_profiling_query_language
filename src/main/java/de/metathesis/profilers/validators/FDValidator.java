@@ -55,6 +55,7 @@ public class FDValidator {
             this.rhs = rhs;
         }
 
+        @Override
         public ValidationResult call() {
             // Empty LHS — check if RHS attributes are constants.
             if (lhs.isEmpty()) {
@@ -196,19 +197,20 @@ public class FDValidator {
             BitSet candidateRhs = rhsCombinationIterator.next();
             BitSet targetRhs = (BitSet) candidateRhs.clone();
 
-            // Validate until no more possible candidates at size <= level
-            while (!targetRhs.isEmpty()) {
-                Map<BitSet, BitSet> candidates = this.root.getUnvalidatedCandidatesForRhs(targetRhs);
-                if (candidates.isEmpty()) break;
+            Map<BitSet, BitSet> candidates = this.root.getUnvalidatedCandidatesForRhs(targetRhs);
 
+            while (!candidates.isEmpty()) {
                 log.info("Target Rhs: {} Found FD candidates: {}", targetRhs, candidates.size());
 
                 List<Future<ValidationResult>> futures = new ArrayList<>();
-                for (Map.Entry<BitSet, BitSet> entry : candidates.entrySet()) {
+
+                Iterator<Map.Entry<BitSet, BitSet>> it = candidates.entrySet().iterator();
+                while (it.hasNext()) {
+                    Map.Entry<BitSet, BitSet> entry = it.next();
                     futures.add(executor.submit(new ValidationTask((BitSet) entry.getKey().clone(), (BitSet) entry.getValue().clone())));
+                    it.remove();
                 }
 
-                boolean isSpecializedHappend = false;
                 for (Future<ValidationResult> future : futures) {
                     ValidationResult result = future.get();
 
@@ -225,16 +227,13 @@ public class FDValidator {
                     }
 
                     if (!invalidRhs.isEmpty()) {
-                        for (int attr = invalidRhs.nextSetBit(0); attr >= 0; attr = invalidRhs.nextSetBit(attr + 1)) {
-                            this.root.specializePositiveCover(lhs, attr);
-                        }
-                        isSpecializedHappend = true;
+                        Map<BitSet, BitSet> newCandidates = this.root.specializePositiveCoverNew(lhs, invalidRhs);
+                        newCandidates.forEach((k, v) -> candidates.merge(k, v, (a, b) -> {
+                            a.or(b);
+                            return a;
+                        }));
                         suggestions.addAll(result.suggestions());
                     }
-                }
-
-                if(!isSpecializedHappend){
-                    break; //Everything Validated! No need check again.
                 }
 
                 if (invalidFDCount > totalCandidateCount * validationThreshold) {

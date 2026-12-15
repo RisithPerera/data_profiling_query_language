@@ -129,7 +129,6 @@ public final class Instructor {
 
     public Map<Edge, Result<?>> runExecutionMethod2(Map<Edge, Graph.SetMembership> setMembershipMap, Map<String, List<String>> relationMap) throws InputGenerationException, AlgorithmConfigurationException {
         Map<String, int[]> relationIndexMap = this.profilingContext.initializeSearchSpace(relationMap);
-        Map<String, int[]> relationSizesMap = this.profilingContext.getAttributeSizesOf(relationIndexMap);
 
         //Make an order list of dependencies based on set membership priority order
         List<Edge> orderedEdges = getEdgeOrder(setMembershipMap);
@@ -137,7 +136,7 @@ public final class Instructor {
         Map<String, ExecutionNode> executionGraph = new LinkedHashMap<>(); //All Graph Nodes
 
 
-        // Maps last Execution Node (Edge) used by the variable
+        // Maps first Execution Node (Edge) used by the variable
         Map<String, ExecutionNode> firstNodeByVariable = new HashMap<>();
 
         for (Edge edge : orderedEdges) {
@@ -153,9 +152,9 @@ public final class Instructor {
             final ExecutionNode rhsPreviousNode = firstNodeByVariable.get(edge.rightName);
 
             // Dependency: previous level of same edge
-            if (!isRhsLocked && !isLhsLocked && executionGraph.containsKey(node.getPreviousNodeId())) {
-                node.getParents().put("#", executionGraph.get(node.getPreviousNodeId()));
-            }
+//            if (!isRhsLocked && !isLhsLocked && executionGraph.containsKey(node.getPreviousNodeId())) {
+//                node.getParents().put("#", executionGraph.get(node.getPreviousNodeId()));
+//            }
 
             // Dependency: last use of variables
             if (edge.leftName != null && isLhsLocked) {
@@ -179,9 +178,6 @@ public final class Instructor {
                 firstNodeByVariable.put(edge.rightName, node);
             }
         }
-
-
-        //printGraph(executionGraph);
 
         //Nodes Should be in order
         for (ExecutionNode node : executionGraph.values()) {
@@ -294,3 +290,4 @@ public final class Instructor {
         log.info("Executor Service Shut Down!");
     }
 }
+

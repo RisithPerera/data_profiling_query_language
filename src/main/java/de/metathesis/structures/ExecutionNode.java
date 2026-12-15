@@ -84,10 +84,10 @@ public final class ExecutionNode {
 
     private void cropParentResults(){
         for (Map.Entry<String, ExecutionNode> entry : this.parents.entrySet()) {
-            if(entry.getKey().equals("#")){
-                //this is anchor node parent dependency nothing to crop
-                return;
-            }
+//            if(entry.getKey().equals("#")){
+//                //this is anchor node parent dependency nothing to crop
+//                return;
+//            }
 
             ExecutionNode parent = entry.getValue();
             log.debug("Cropping Results Parent: {} by child: {}", parent, this);

@@ -20,6 +20,7 @@
 		<antlr.version>4.13.2</antlr.version>
 		<junit.version>5.11.0-M2</junit.version>
         <log4j.version>2.25.4</log4j.version>
+		<jetty.version>12.0.16</jetty.version>
 	</properties>
 
 	<dependencyManagement>
@@ -120,6 +121,23 @@
             <artifactId>log4j-api</artifactId>
             <version>${log4j.version}</version>
         </dependency>
+
+		<dependency>
+			<groupId>org.eclipse.jetty</groupId>
+			<artifactId>jetty-server</artifactId>
+			<version>${jetty.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.eclipse.jetty.ee10</groupId>
+			<artifactId>jetty-ee10-servlet</artifactId>
+			<version>${jetty.version}</version>
+		</dependency>
+		<!-- JSON -->
+		<dependency>
+			<groupId>com.google.code.gson</groupId>
+			<artifactId>gson</artifactId>
+			<version>2.11.0</version>
+		</dependency>
 
 	</dependencies>
 

@@ -75,6 +75,7 @@ def build_pdf_bytes(root):
     for n in all_nodes:
         all_idx.update(n["prop"]); all_idx.update(n["cand"]); all_idx.update(n["valid"])
     num_bits = max(all_idx) + 1 if all_idx else 9
+    num_bits = 5
 
     # ── Adjust these two to change diagram size ──────────────────────────────
     CELL        = 7.0    # grid cell size in pt  (increase → bigger grid boxes)
@@ -83,7 +84,7 @@ def build_pdf_bytes(root):
     # ─────────────────────────────────────────────────────────────────────────
 
     GRID_W      = num_bits * CELL
-    GRID_H      = 2 * CELL    #3 * CELL
+    GRID_H      = 3 * CELL    #3 * CELL
     ABOVE_GAP   = 4.0
     TOTAL_ABOVE = GRID_H + ABOVE_GAP + NODE_R
     H_SPACING   = max(GRID_W + 14, NODE_R * 2 + 10)
@@ -142,7 +143,7 @@ def build_pdf_bytes(root):
     TXT_CLR   = {"prop":(0.11,0.31,0.85), "cand":(0.57,0.25,0.05), "valid":(0.09,0.40,0.20)}
     CIRC_FILL = {"root":(0.95,0.94,0.92), "def":(0.94,0.96,1.00),
                  "cand":(1.00,0.98,0.92), "valid":(0.94,1.00,0.96)}
-    ROWS = ["prop", "cand"] #["prop", "cand", "valid"]
+    ROWS = ["prop", "cand", "valid"]
 
     # Edges
     c.setStrokeColorRGB(0, 0, 0)

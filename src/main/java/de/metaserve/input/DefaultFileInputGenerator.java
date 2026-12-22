@@ -33,16 +33,6 @@ public class DefaultFileInputGenerator implements FileInputGenerator {
         this.setting = setting;
     }
 
-    public DefaultFileInputGenerator(File inputFile, ConfigurationSettingFileInput setting)
-            throws AlgorithmConfigurationException, FileNotFoundException {
-        try {
-            this.setInputFile(inputFile);
-        } catch (FileNotFoundException e) {
-            throw new AlgorithmConfigurationException("File not found!", e);
-        }
-        this.setting = setting;
-    }
-
     @Override
     public RelationalInput generateNewCopy() throws InputGenerationException {
         try {
@@ -68,9 +58,6 @@ public class DefaultFileInputGenerator implements FileInputGenerator {
         }
     }
 
-    public ConfigurationSettingFileInput getSetting() {
-        return this.setting;
-    }
 
     @Override
     public void close() throws Exception {

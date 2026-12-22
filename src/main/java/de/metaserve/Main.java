@@ -1,6 +1,7 @@
 package de.metaserve;
 
 import de.metaserve.engine.Metaserve;
+import de.metaserve.util.configuration.DPQLConfig;
 import de.metaserve.util.configuration.EngineConfiguration;
 import de.metaserve.util.configuration.InputConfiguration;
 import de.metaserve.util.exceptions.DPQLException;
@@ -9,6 +10,7 @@ import de.metaserve.util.listener.CompletionListener;
 import de.metaserve.util.singletons.EngineConfigurationSingleton;
 import de.metathesis.structures.ResultTable;
 
+import java.io.File;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -24,6 +26,8 @@ public class Main {
 			DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.ROOT);
 
 	public static void main(String[] args) {
+        DPQLConfig.init("engine_config.yaml");
+
 		EngineConfiguration cfg = EngineConfigurationSingleton.get();
 		InputConfiguration inputConfig = cfg.setCache(true).getInputConfig();
 		inputConfig.setDATA_SET("TPCHNEW");

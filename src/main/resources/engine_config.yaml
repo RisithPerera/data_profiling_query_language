@@ -1,0 +1,39 @@
+parserType: ANTLR          # [ANTLR]
+executorType: HOLISTIC     # [HOLISTIC]
+
+logData: false
+validateParallel: true
+enableMemoryGuardian: true
+timeOutLimit: -1            # seconds, -1 = unbounded
+memoryLimit: -1             # MB, -1 = unbounded
+
+input:
+  path: io\datasets\TPCH
+
+  fileEnding: csv
+  valueSeparator: ";"
+  quoteChar: "\""
+  escapeChar: "\\"
+  charSet: UTF-8
+
+  hasHeader: true
+  skipLines: 0
+  skipDifferingLines: true
+  strictQuotes: false
+  ignoreLeadingWhitespace: true
+
+  nullString: ""
+  nullEqualsNull: true
+  maxRows: -1                # -1 = read all rows
+
+output:
+  path: io\datasets\TPCH\results
+  type: DEFAULT              # [DEFAULT, CONSOLE, FILE, PRIMITIVE]
+  resultFileName: results.txt
+  statisticFileName: statistics.txt
+  writeResults: true
+  normalizeResults: true
+
+cache:
+  path: io\datasets\TPCH
+  enable: false

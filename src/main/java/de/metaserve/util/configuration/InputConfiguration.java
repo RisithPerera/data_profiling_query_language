@@ -54,7 +54,7 @@ public class InputConfiguration implements Configuration {
 	public InputConfiguration(){
 		try {
 			this.load();
-			this.loadDataSets();
+			//this.loadDataSets();
 		} catch (RuntimeException e) {
 			throw new RuntimeException("Could not load Input config", e);
 		}
@@ -79,6 +79,7 @@ public class InputConfiguration implements Configuration {
             throw new RuntimeException(e);
         }
     }
+
 	public void loadDataSetSettings() {
 		if(dataSetHashMap.containsKey(DATA_SET)) {
 			DataSet currentDataSet = dataSetHashMap.get(DATA_SET);

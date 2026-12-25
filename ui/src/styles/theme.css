@@ -1,0 +1,57 @@
+/* Theme: every colour and size used across components. Light and dark share these variable names. */
+
+:root,
+[data-theme="light"] {
+  --bg: #ffffff;
+  --sub: #f7f8fa;
+  --hover: #f2f4f7;
+  --select: #eef4ff;
+  --line: #e4e7ec;
+  --line-strong: #d0d5dd;
+  --text: #101828;
+  --text-2: #344054;
+  --muted: #667085;
+  --faint: #98a2b3;
+  --accent: #1f6feb;
+  --accent-hover: #1a5fd0;
+  --focus: #b2ccff;
+  --danger: #d92d20;
+  --warn: #b54708;
+  --ok: #067647;
+  --top-bg: #16213a;
+  --top-text: #ffffff;
+  --top-muted: #9aa4b8;
+  --backdrop: rgba(16, 24, 40, 0.35);
+  --sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* set from settings and the draggable splitters */
+  --editor-font: 13px;
+  --side-w: 260px;
+  --editor-h: 240px;
+  --history-w: 240px;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #15181e;
+  --sub: #1b1f27;
+  --hover: #222733;
+  --select: #1c2b45;
+  --line: #2a303c;
+  --line-strong: #39414f;
+  --text: #e6e9ef;
+  --text-2: #c3c9d4;
+  --muted: #8b93a3;
+  --faint: #636b7a;
+  --accent: #4c8dff;
+  --accent-hover: #6a9fff;
+  --focus: #2d4d85;
+  --danger: #ff6b5f;
+  --warn: #f0a14a;
+  --ok: #4cc38a;
+  --top-bg: #0b0e13;
+  --top-text: #e6e9ef;
+  --top-muted: #7d8697;
+  --backdrop: rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}

@@ -1,0 +1,26 @@
+/* Dialogs and form fields, shared by the dataset and settings dialogs. */
+
+dialog {
+  width: 480px;
+  max-width: calc(100vw - 32px);
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  color: var(--text);
+  background: var(--bg);
+}
+dialog::backdrop { background: var(--backdrop); }
+dialog form { display: flex; flex-direction: column; }
+.dialog-head { padding: 13px 16px; font-weight: 600; font-size: 14px; border-bottom: 1px solid var(--line); }
+.dialog-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; max-height: 70vh; overflow-y: auto; }
+.dialog-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); }
+
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 500; color: var(--text-2); }
+.field input[type="text"], .field select { width: 100%; font-weight: 400; }
+.field.check { flex-direction: row; align-items: center; gap: 8px; font-size: 13px; font-weight: 400; color: var(--text); }
+.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: end; }
+.field-grid .check { height: 34px; }
+
+.hint { margin: 0; font-size: 12px; color: var(--muted); }
+.hint code { font: 11px var(--mono); }
+.error { min-height: 1em; margin: 0; font-size: 12px; color: var(--danger); }

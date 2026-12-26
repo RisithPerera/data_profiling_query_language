@@ -1,0 +1,28 @@
+.box { display: flex; height: var(--editor-h); flex-shrink: 0; }
+.gutter {
+  width: 46px;
+  flex-shrink: 0;
+  overflow: hidden;
+  padding: 10px 8px 10px 0;
+  text-align: right;
+  white-space: pre;
+  font: var(--editor-font)/1.55 var(--mono);
+  color: var(--faint);
+  background: var(--sub);
+  border-right: 1px solid var(--line);
+  user-select: none;
+}
+.query {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: none;
+  outline: none;
+  resize: none;
+  font: var(--editor-font)/1.55 var(--mono);
+  color: var(--text);
+  background: var(--bg);
+  white-space: pre;
+  overflow: auto;
+  tab-size: 2;
+}

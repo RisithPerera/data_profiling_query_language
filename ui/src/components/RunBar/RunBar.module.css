@@ -1,0 +1,32 @@
+.bar {
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.dataset-pick { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.dataset-pick select { font-size: 12px; padding: 4px 6px; min-width: 120px; }
+
+.divider { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
+
+.tab { align-self: stretch; border: none; border-radius: 0; padding: 0 2px; margin: 0 4px; color: var(--muted); border-bottom: 2px solid transparent; }
+.tab:hover { background: none; color: var(--text); }
+.active { color: var(--text); border-bottom-color: var(--accent); }
+.count { font-size: 11px; color: var(--muted); margin-left: 2px; }
+
+.status { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.ok { color: var(--ok); }
+.err { color: var(--danger); }
+
+/* Canvas / List: equal widths whatever the text */
+.seg { display: flex; border: 1px solid var(--line-strong); border-radius: 5px; overflow: hidden; flex-shrink: 0; }
+.seg button { width: 64px; border: none; border-radius: 0; padding: 3px 0; font-size: 12px; color: var(--muted); text-align: center; }
+.seg button + button { border-left: 1px solid var(--line-strong); }
+.seg button.on { background: var(--select); color: var(--accent); }
+
+.download { color: var(--muted); }
+.download:hover { color: var(--accent); }

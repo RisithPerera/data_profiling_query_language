@@ -1,0 +1,32 @@
+.qtabs {
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: stretch;
+  background: var(--sub);
+  border-bottom: 1px solid var(--line);
+}
+.list { display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.add { align-self: center; margin: 0 6px; flex-shrink: 0; color: var(--muted); }
+.add:hover { color: var(--text); }
+
+.qtab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 200px;
+  padding: 0 6px 0 12px;
+  border-right: 1px solid var(--line);
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+.qtab:hover { color: var(--text); }
+.active { background: var(--bg); color: var(--text); box-shadow: inset 0 2px 0 var(--accent); margin-bottom: -1px; }
+.title { overflow: hidden; text-overflow: ellipsis; }
+.close { width: 20px; height: 20px; padding: 0; display: grid; place-items: center; opacity: 0.5; }
+.close svg { width: 12px; height: 12px; }
+.qtab:hover .close, .active .close { opacity: 1; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.3; } }

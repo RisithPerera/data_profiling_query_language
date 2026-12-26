@@ -1,0 +1,23 @@
+.history { display: flex; flex-direction: column; min-height: 0; background: var(--bg); }
+
+.list { flex: 1; overflow-y: auto; list-style: none; margin: 0; padding: 0; }
+.item { padding: 8px 12px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.item:hover { background: var(--hover); }
+
+.when { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--muted); }
+.left { display: flex; gap: 6px; min-width: 0; }
+.ok, .failed { min-width: 52px; font-weight: 500; }   /* keeps dataset names lined up */
+.ok::after, .failed::after { content: ":"; }
+.ok { color: var(--ok); }
+.failed { color: var(--danger); }
+.dataset { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.time { white-space: nowrap; }
+
+.text {
+  display: block;
+  font: 12px/1.4 var(--mono);
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

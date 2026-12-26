@@ -1,3 +1,5 @@
+// Settings: theme, editor font size, rows per page, logs while running, server info, reset panel sizes.
+
 import { useEffect, useState } from "react";
 import { getInfo } from "../../api/client";
 import type { Settings } from "../../state/useSettings";

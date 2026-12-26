@@ -1,3 +1,5 @@
+// Left pane: datasets as a tree of relations with [rows, cols], plus ignored files.
+
 import { useState } from "react";
 import { ChevronIcon, DotsIcon, PlusIcon } from "../../lib/icons";
 import { cx, load, save } from "../../lib/util";

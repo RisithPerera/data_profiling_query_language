@@ -1,3 +1,5 @@
+/* Base elements and small shared pieces used by many components. Component styles live next to each component. */
+
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
 

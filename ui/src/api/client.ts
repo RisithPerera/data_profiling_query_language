@@ -41,6 +41,11 @@ export async function uploadFile(dataset: string, file: File): Promise<void> {
 
 // ---- queries ----
 
+/**
+ * Runs a query. POST /api/query answers with one JSON object per line while the query runs:
+ *   {"type":"start"} {"type":"log"}* then {"type":"result"} or {"type":"error"}
+ * Calls onEvent for each line as it arrives. Aborting the signal cancels the query on the server.
+ */
 export async function runQuery(dataset: string, query: string, signal: AbortSignal,
                                onEvent: (event: QueryEvent) => void): Promise<void> {
   const res = await fetch("/api/query", {

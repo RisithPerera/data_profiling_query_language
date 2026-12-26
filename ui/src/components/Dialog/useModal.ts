@@ -1,3 +1,5 @@
+// Opens and closes a native <dialog> as a modal when `open` changes.
+
 import { useEffect, useRef } from "react";
 
 export function useModal(open: boolean, onClose: () => void) {

@@ -1,3 +1,5 @@
+// Create or edit a dataset: name, read options for the whole dataset, existing files, files to add.
+
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createDataset, deleteDataset, removeFile, updateDataset, uploadFile } from "../../api/client";
 import { cx } from "../../lib/util";

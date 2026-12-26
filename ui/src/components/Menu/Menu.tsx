@@ -1,3 +1,5 @@
+// A small menu at a screen position (three-dot menu, right-click on a tab). Closes on outside click or Escape.
+
 import { useEffect, useRef } from "react";
 import styles from "./Menu.module.css";
 

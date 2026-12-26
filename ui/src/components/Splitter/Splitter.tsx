@@ -1,3 +1,5 @@
+// A 1px line between panels that can be dragged. Double-click resets the layout.
+
 import { useState, type PointerEvent as ReactPointerEvent } from "react";
 import { cx } from "../../lib/util";
 import styles from "./Splitter.module.css";

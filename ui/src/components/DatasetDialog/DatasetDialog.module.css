@@ -1,0 +1,16 @@
+.file-list { max-height: 180px; overflow-y: auto; border: 1px solid var(--line); border-radius: 4px; font-weight: 400; }
+.no-files { padding: 6px 10px; color: var(--muted); }
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 6px 5px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.row:last-child { border-bottom: none; }
+.ignored .fname { color: var(--faint); }
+.removed .fname { text-decoration: line-through; color: var(--faint); }
+.right { display: flex; align-items: center; gap: 8px; }
+.x { padding: 0 6px; color: var(--muted); }
+.x:hover { color: var(--danger); }

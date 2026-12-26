@@ -1,0 +1,41 @@
+.sidebar { display: flex; flex-direction: column; min-height: 0; background: var(--bg); }
+
+.tree, .files { list-style: none; margin: 0; padding: 0; }
+.tree { flex: 1; overflow-y: auto; padding: 4px 0; }
+
+.ds-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 4px 0 8px;
+  cursor: pointer;
+  user-select: none;
+}
+.ds-row:hover { background: var(--hover); }
+.active > .ds-row { background: var(--select); box-shadow: inset 2px 0 0 var(--accent); }
+.active .ds-name { color: var(--accent); }
+
+.chev { width: 20px; height: 20px; padding: 0; display: grid; place-items: center; }
+.chev svg { width: 13px; height: 13px; transition: transform 0.15s; }
+.collapsed .chev svg { transform: rotate(-90deg); }
+.collapsed .files { display: none; }
+
+.ds-name { flex: 1; min-width: 0; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.count { font-size: 11px; color: var(--muted); }
+.dots { padding: 2px 5px; height: 22px; opacity: 0; }
+.ds-row:hover .dots, .dots:focus-visible { opacity: 1; }
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  padding: 0 10px 0 34px;
+  cursor: pointer;
+}
+.file:hover { background: var(--hover); }
+.file:hover .file-name { color: var(--accent); }
+.file-name { flex: 1; min-width: 0; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ignored { cursor: default; }
+.ignored .file-name, .ignored:hover .file-name { color: var(--faint); }

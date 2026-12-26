@@ -1,0 +1,33 @@
+.board {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  cursor: grab;
+  background-color: var(--sub);
+  background-image: radial-gradient(var(--line-strong) 1px, transparent 1.2px);
+  touch-action: none;
+}
+.panning { cursor: grabbing; }
+
+.world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.links { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+.links path { fill: none; }
+.links text { font: 600 11px var(--mono); paint-order: stroke; stroke: var(--sub); stroke-width: 4px; }
+
+/* Zoom controls in the corner */
+.zoom-ctl {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  cursor: default;
+}
+.zoom-ctl button { padding: 2px 8px; font-size: 12px; }
+.zoom-label { font-size: 11px; color: var(--muted); min-width: 38px; text-align: center; }

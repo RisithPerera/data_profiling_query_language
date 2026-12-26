@@ -11,3 +11,6 @@
   font: 12px var(--mono);
   white-space: pre-wrap;
 }
+
+/* List view: cards stacked */
+.stack { flex: 1; overflow: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 14px; }

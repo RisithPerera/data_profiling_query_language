@@ -1,0 +1,68 @@
+.card {
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  cursor: default;
+}
+/* on the canvas */
+.floating { position: absolute; width: max-content; min-width: 240px; }
+
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--sub);
+  border-radius: 6px 6px 0 0;
+}
+.floating .head { cursor: move; user-select: none; }
+.title { font: 600 12px var(--mono); }
+.meta { font-size: 12px; color: var(--muted); }
+.clear { margin-left: auto; padding: 0 4px; }
+
+.card table { width: 100%; border-collapse: collapse; }
+.card th, .card td { padding: 5px 10px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.card th { font-size: 12px; font-weight: 600; color: var(--text-2); }
+.card td { font: 12px var(--mono); cursor: pointer; }
+.card tbody tr { cursor: pointer; }
+.card tbody tr:hover td { background: var(--hover); }
+.card .num { width: 1%; color: var(--faint); text-align: right; cursor: default; }
+.rel { color: var(--muted); }
+.cols { color: var(--text); font-weight: 500; }
+.card td.none { color: var(--muted); font-family: var(--sans); cursor: default; text-align: center; }
+.card tbody tr.selected td { background: var(--select); }
+.card tbody tr.selected td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
+
+/* Column header: name, then sort and filter buttons (faint until the table is hovered, or while active) */
+.col-label { vertical-align: middle; }
+.col-btn {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  margin-left: 2px;
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  color: var(--faint);
+  opacity: 0;
+}
+.col-btn svg { width: 13px; height: 13px; }
+.card:hover .col-btn { opacity: 1; }
+.col-btn:hover { color: var(--text); }
+.on { opacity: 1; color: var(--accent); }
+.set-order { opacity: 1; align-self: center; }
+.push-right { margin-left: auto; }
+
+.var-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+
+/* The filter row under the headers */
+.filters th { padding: 4px 8px; font-weight: 400; border-bottom-color: var(--line-strong); }
+.filter-box { display: flex; gap: 4px; }
+.filter-box input { font-size: 11px; padding: 3px 6px; min-width: 0; }
+.filter-box input[type="search"] { flex: 1; width: 0; }
+.filter-box input[type="number"] { width: 54px; flex-shrink: 0; padding-right: 2px; }
+
+.pager { display: flex; align-items: center; gap: 6px; padding: 6px 10px; font-size: 11px; color: var(--muted); }
+.range { margin-right: auto; }
+.pager button { padding: 0 8px; }

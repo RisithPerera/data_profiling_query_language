@@ -57,6 +57,6 @@ DESC: 'DESC';
 
 DECIMAL_OPERATION: STAR | PLUS | MINUS | DIVIDE;
 DECIMAL_LITERAL: [0-9]+;
-ID: [a-zA-Z]+;
+ID: [a-zA-Z_][a-zA-Z_0-9]*;
 
 ERROR_RECONGNIGION:                  .    -> channel(ERRORCHANNEL);

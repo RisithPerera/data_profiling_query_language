@@ -17,6 +17,7 @@
 
 # Directories
 io/
+data/
 bin/
 target/
 output/
@@ -38,3 +39,10 @@ release.properties
 
 # Application files
 results.txt
+
+# React UI
+ui/node_modules/
+ui/dist/
+
+# generated from src/main/antlr4/de.metaserve/*.g4 by npm run grammar
+ui/src/generated/

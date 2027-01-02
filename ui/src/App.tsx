@@ -2,7 +2,8 @@
 // Each panel is a component in components/; state lives in hooks in state/.
 
 import { useCallback, useRef, useState } from "react";
-import { deleteDataset, downloadResults } from "./api/client";
+import { deleteDataset } from "./api/client";
+import { downloadZip } from "./lib/resultZip";
 import { DatasetDialog } from "./components/DatasetDialog/DatasetDialog";
 import { DatasetTree } from "./components/DatasetTree/DatasetTree";
 import { Editor, type EditorHandle } from "./components/Editor/Editor";
@@ -114,13 +115,8 @@ export default function App() {
     );
   };
 
-  const download = async () => {
-    if (!tab?.result) return;
-    try {
-      await downloadResults({ dataset: tab.ran?.dataset, query: tab.ran?.query, tables: exportTables(tab.result) });
-    } catch (err) {
-      alert(`Download failed: ${(err as Error).message}`);
-    }
+  const download = () => {
+    if (tab?.result) downloadZip(tab.ran?.dataset, tab.ran?.query, exportTables(tab.result));
   };
 
   return (

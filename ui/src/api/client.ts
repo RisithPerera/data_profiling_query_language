@@ -71,23 +71,3 @@ export async function runQuery(dataset: string, query: string, signal: AbortSign
     }
   }
 }
-
-/** The server turns the tables into a ZIP with one CSV per table (POST /api/export); the browser saves it. */
-export async function downloadResults(body: {
-  dataset?: string;
-  query?: string;
-  tables: { name: string; columns: string[]; rows: string[][] }[];
-}): Promise<void> {
-  const res = await fetch("/api/export", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) throw new Error(await errorMessage(res));
-  const fileName = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") || "")?.[1] || "results.zip";
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(await res.blob());
-  link.download = fileName;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-}

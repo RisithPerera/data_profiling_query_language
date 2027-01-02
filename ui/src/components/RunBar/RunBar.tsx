@@ -18,20 +18,13 @@ interface Props {
   onView: (view: Tab["view"]) => void;
   onClearFilters: () => void;
   onLayout: (layout: "canvas" | "list") => void;
-  onDownload: () => Promise<void>;
+  onDownload: () => void;
 }
 
 export function RunBar(props: Props) {
   const { tab, datasets, resultsLayout, filtered } = props;
-  const [downloading, setDownloading] = useState(false);
   const hasTables = !!tab.result?.tables.length;
   const missing = tab.dataset && !datasets.some((d) => d.name === tab.dataset);
-
-  const download = async () => {
-    setDownloading(true);
-    await props.onDownload();
-    setDownloading(false);
-  };
 
   return (
     <nav className={styles.bar}>
@@ -72,7 +65,7 @@ export function RunBar(props: Props) {
       )}
       {hasTables && (
         <button className={cx("icon-btn", styles.download)} title="Download the rows shown (.zip of CSV files)"
-          aria-label="Download results" disabled={downloading} onClick={download}>
+                aria-label="Download results" onClick={props.onDownload}>
           <DownloadIcon />
         </button>
       )}
